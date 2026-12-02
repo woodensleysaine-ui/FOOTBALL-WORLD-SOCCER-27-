@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football World Soccer 27</title>
+<style>
+:root{--bg:#071426;--panel:#10243d;--line:#284664;--gold:#ffd44a;--green:#16b65b;--muted:#a9bdd2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#173b60,#071426 55%);color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 16px;text-align:center;background:#06101dcc;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(24px,5vw,42px);color:var(--gold);letter-spacing:1px}header p{margin:7px 0 0;color:var(--muted)}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;position:sticky;top:0;background:#071426f2;z-index:3}
+nav button,.action{border:1px solid var(--line);background:#132d49;color:#fff;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.active,.action.primary{background:var(--green);border-color:#52df88;color:#031b0c}
+main{max-width:1000px;margin:auto;padding:16px}.hero{padding:24px;border:1px solid #37618a;border-radius:18px;background:linear-gradient(120deg,#123d5c,#0d1c33);margin-bottom:16px}
+.hero h2{font-size:clamp(22px,4vw,34px);margin:0 0 8px}.hero p{color:#c7d8e9;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 10px;color:var(--gold)}label{display:block;color:#c8d8e8;font-size:13px;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border-radius:9px;border:1px solid #45617e;background:#07182b;color:white;font-size:15px}
+button:disabled{opacity:.45;cursor:not-allowed}.action{margin-top:12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.list{display:grid;gap:8px;margin-top:12px}.item{padding:10px;border-radius:9px;background:#0a1a2d;border:1px solid #294663;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pill{font-size:11px;padding:4px 7px;border-radius:99px;background:#21496b;color:#cde6ff}
+.kit{height:95px;width:76px;margin:12px auto;border-radius:20px 20px 9px 9px;background:linear-gradient(90deg,#1645a7 0 30%,#fff 30% 70%,#1645a7 70%);border:3px solid #dce8f6;position:relative}
+.kit:after{content:"FWS";position:absolute;top:36px;left:18px;color:#14243a;font-weight:bold}
+.stadium{height:145px;border-radius:12px;background:repeating-linear-gradient(90deg,#158044 0 45px,#1b9850 45px 90px);border:5px solid #8eacba;position:relative;overflow:hidden;margin-top:12px}
+.stadium:before{content:"";position:absolute;inset:10px 12%;border:2px solid white}.stadium:after{content:"";position:absolute;width:60px;height:60px;border:2px solid white;border-radius:50%;left:calc(50% - 30px);top:38px}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+</style></head>
+<body>
+<header><h1>⚽ FOOTBALL WORLD SOCCER 27</h1><p>Crée ton club. Construis ton équipe. Écris ta légende.</p></header>
+<nav id="nav">
+<button class="active" data-page="home">Accueil</button><button data-page="players">Joueurs</button><button data-page="clubs">Clubs</button><button data-page="kits">Maillots</button><button data-page="stadium">Stade</button><button data-page="transfers">Transferts</button><button data-page="league">Championnat</button><button data-page="online">Multijoueur</button>
+</nav>
+<main id="app"></main><footer>Prototype de gestion FWS 27 · Les données sont conservées sur cet appareil.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const state={players:JSON.parse(localStorage.fwsPlayers||'[]'),clubs:JSON.parse(localStorage.fwsClubs||'[]'),transfers:JSON.parse(localStorage.fwsTransfers||'[]'),clubName:localStorage.fwsClubName||'FC World Stars',stadium:localStorage.fwsStadium||'Stade World Soccer',capacity:localStorage.fwsCapacity||'25000',home:localStorage.fwsHome||'#1645a7',away:localStorage.fwsAway||'#ffffff',league:localStorage.fwsLeague||'Ligue FWS 27'};
+function save(){localStorage.fwsPlayers=JSON.stringify(state.players);localStorage.fwsClubs=JSON.stringify(state.clubs);localStorage.fwsTransfers=JSON.stringify(state.transfers);localStorage.fwsClubName=state.clubName;localStorage.fwsStadium=state.stadium;localStorage.fwsCapacity=state.capacity;localStorage.fwsHome=state.home;localStorage.fwsAway=state.away;localStorage.fwsLeague=state.league}
+function page(p){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));const root=$('#app');
+const players=state.players.map((x,i)=>`<div class="item"><span>⚽ ${esc(x.name)} · ${esc(x.position)} · #${esc(x.number)}</span><button class="action" onclick="removePlayer(${i})">Supprimer</button></div>`).join('')||'<p class="muted">Aucun joueur créé pour le moment.</p>';
+const clubs=state.clubs.map((x,i)=>`<div class="item"><span>🏟️ ${esc(x.name)} <span class="pill">${esc(x.country)}</span></span><button class="action" onclick="removeClub(${i})">Supprimer</button></div>`).join('')||'<p class="muted">Aucun club créé pour le moment.</p>';
+const transfer=state.transfers.map(x=>`<div class="item">🔁 ${esc(x.player)} — ${esc(x.club)} <span class="pill">${esc(x.price)} crédits</span></div>`).join('')||'<p class="muted">Aucun transfert enregistré.</p>';
+if(p==='home')root.innerHTML=`<section class="hero"><h2>Bienvenue dans ton univers de football !</h2><p>Voici ton atelier de création. Commence par créer des joueurs et un club, puis personnalise tes maillots, ton stade et ton championnat.</p><span class="pill">Version prototype</span></section><section class="grid"><div class="card"><h3>👤 Joueurs</h3><strong>${state.players.length}</strong><p class="muted">Joueurs créés</p></div><div class="card"><h3>🏆 Clubs</h3><strong>${state.clubs.length}</strong><p class="muted">Clubs créés</p></div><div class="card"><h3>🔁 Transferts</h3><strong>${state.transfers.length}</strong><p class="muted">Transferts enregistrés</p></div></section><p class="muted">Choisis une rubrique dans le menu pour commencer.</p>`;
+if(p==='players')root.innerHTML=`<div class="hero"><h2>👤 Créer tes joueurs</h2><p>Invente tes propres footballeurs et compose ton effectif.</p></div><section class="card"><label>Nom du joueur</label><input id="pname" placeholder="Ex. Jean Pierre"><div class="grid"><div><label>Poste</label><select id="pos"><option>Gardien</option><option>Défenseur</option><option>Milieu</option><option>Attaquant</option></select></div><div><label>Numéro</label><input id="num" type="number" min="1" max="99" value="10"></div><div><label>Nationalité</label><select id="nation"><option>Haïti 🇭🇹</option><option>Brésil 🇧🇷</option><option>France 🇫🇷</option><option>Argentine 🇦🇷</option><option>Autre</option></select></div></div><button class="action primary" onclick="addPlayer()">Ajouter le joueur</button></section><section class="card" style="margin-top:12px"><h3>Mon effectif</h3><div class="list">${players}</div></section>`;
+if(p==='clubs')root.innerHTML=`<div class="hero"><h2>🏟️ Créer tes clubs</h2><p>Donne un nom et un pays à chaque club de ton univers.</p></div><section class="card"><label>Nom du club</label><input id="cname" placeholder="Ex. Port-au-Prince FC"><label>Pays</label><select id="country"><option>Haïti 🇭🇹</option><option>Brésil 🇧🇷</option><option>France 🇫🇷</option><option>Espagne 🇪🇸</option><option>Autre</option></select><button class="action primary" onclick="addClub()">Créer le club</button></section><section class="card" style="margin-top:12px"><h3>Mes clubs</h3><div class="list">${clubs}</div></section>`;
+if(p==='kits')root.innerHTML=`<div class="hero"><h2>👕 Atelier des maillots</h2><p>Choisis les couleurs de tes tenues à domicile et à l'extérieur.</p></div><div class="grid"><section class="card"><h3>Domicile</h3><div class="kit" id="kitHome"></div><label>Couleur principale</label><input type="color" id="homeColor" value="${state.home}"></section><section class="card"><h3>Extérieur</h3><div class="kit" id="kitAway"></div><label>Couleur principale</label><input type="color" id="awayColor" value="${state.away}"></section></div><button class="action primary" onclick="saveKits()">Enregistrer les maillots</button>`;
+if(p==='stadium')root.innerHTML=`<div class="hero"><h2>🏟️ Construis ton stade</h2><p>Choisis le nom et la capacité de ton stade personnel.</p><div class="stadium"></div></div><section class="card"><label>Nom du stade</label><input id="stadname" value="${esc(state.stadium)}"><label>Capacité (places)</label><select id="capacity"><option ${state.capacity==='10000'?'selected':''}>10000</option><option ${state.capacity==='25000'?'selected':''}>25000</option><option ${state.capacity==='50000'?'selected':''}>50000</option><option ${state.capacity==='80000'?'selected':''}>80000</option></select><button class="action primary" onclick="saveStadium()">Enregistrer le stade</button></section>`;
+if(p==='transfers')root.innerHTML=`<div class="hero"><h2>🔁 Marché des transferts</h2><p>Enregistre les arrivées de joueurs dans tes clubs.</p></div><section class="card"><label>Nom du joueur</label><input id="tplayer" placeholder="Nom du joueur"><label>Club acheteur</label><input id="tclub" placeholder="Nom du club"><label>Prix en crédits</label><input id="price" type="number" min="0" value="1000"><button class="action primary" onclick="addTransfer()">Confirmer le transfert</button></section><section class="card" style="margin-top:12px"><h3>Historique</h3><div class="list">${transfer}</div></section>`;
+if(p==='league')root.innerHTML=`<div class="hero"><h2>🏆 Ton championnat</h2><p>Crée une compétition pour tes clubs. Le classement automatique et le calendrier seront ajoutés dans une prochaine version.</p></div><section class="card"><label>Nom du championnat</label><input id="leaguename" value="${esc(state.league)}"><button class="action primary" onclick="saveLeague()">Enregistrer le championnat</button><h3 style="margin-top:22px">Clubs inscrits</h3><div class="list">${clubs}</div></section>`;
+if(p==='online')root.innerHTML=`<div class="hero"><h2>🌐 Multijoueur en ligne</h2><p>Le mode en ligne permettra de jouer contre des amis et d'autres joueurs.</p></div><section class="card"><span class="pill">À développer</span><h3>Fonctions prévues</h3><ul><li>Créer une salle privée</li><li>Inviter un ami avec un code</li><li>Match en direct synchronisé</li><li>Classement des joueurs</li></ul><p class="muted">Un serveur de jeu, des comptes et une connexion réseau sécurisée seront nécessaires. Cette maquette ne connecte pas encore de vrais joueurs.</p></section>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.addPlayer=()=>{let name=$('#pname').value.trim();if(!name)return alert('Entre le nom du joueur.');state.players.push({name,position:$('#pos').value,number:$('#num').value,nation:$('#nation').value});save();page('players')};
+window.removePlayer=i=>{state.players.splice(i,1);save();page('players')};
+window.addClub=()=>{let name=$('#cname').value.trim();if(!name)return alert('Entre le nom du club.');state.clubs.push({name,country:$('#country').value});save();page('clubs')};
+window.removeClub=i=>{state.clubs.splice(i,1);save();page('clubs')};
+window.saveKits=()=>{state.home=$('#homeColor').value;state.away=$('#awayColor').value;save();alert('Maillots enregistrés !')};
+window.saveStadium=()=>{state.stadium=$('#stadname').value.trim()||'Stade World Soccer';state.capacity=$('#capacity').value;save();alert('Stade enregistré !')};
+window.addTransfer=()=>{let player=$('#tplayer').value.trim(),club=$('#tclub').value.trim();if(!player||!club)return alert('Remplis le joueur et le club.');state.transfers.push({player,club,price:$('#price').value});save();page('transfers')};
+window.saveLeague=()=>{state.league=$('#leaguename').value.trim()||'Ligue FWS 27';save();alert('Championnat enregistré !')};
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
+page('home');
+</script></body></html>
