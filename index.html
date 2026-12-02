@@ -1,6 +1,101 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Football World Soccer 27</title>
-<style>
+#mainMenu {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#071426,#17415c);
+  padding:12px;
+  overflow:auto;
+}
+
+.menu-wrap {
+  width:min(100%,1000px);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.menu-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:bold;
+  font-size:22px;
+}
+
+.menu-top small {
+  font-size:10px;
+  letter-spacing:3px;
+}
+
+.menu-grid {
+  display:grid;
+  grid-template-columns:1.35fr 1fr 1fr;
+  gap:8px;
+}
+
+.tile {
+  min-height:100px;
+  padding:10px;
+  border:2px solid #ffffff80;
+  border-radius:8px;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  text-align:left;
+  box-shadow:0 4px 12px #0008;
+}
+
+.tile strong {font-size:16px}
+.tile span {font-size:10px}
+.tile em {
+  font-size:30px;
+  font-style:normal;
+  align-self:flex-end;
+}
+
+.career {background:linear-gradient(135deg,#fa3b4f,#ff9b1f)}
+.scenario {background:linear-gradient(135deg,#0879c8,#18c4db)}
+.clans {background:linear-gradient(135deg,#161b2b,#4b5365)}
+.live {background:linear-gradient(135deg,#0875d4,#12c5ec)}
+.draft {background:linear-gradient(135deg,#26334c,#9a5a21)}
+.team {background:linear-gradient(135deg,#218d32,#b4ca27)}
+.challenge {background:linear-gradient(135deg,#172b45,#42566e)}
+.transfers {background:linear-gradient(135deg,#d78a14,#f5d45c);color:#17202a}
+.club {background:linear-gradient(135deg,#162c49,#637a8d)}
+
+#playNow {
+  padding:15px;
+  background:#168b43;
+  color:white;
+  font-size:18px;
+  border-radius:8px;
+}
+
+#menuNotice {
+  position:fixed;
+  z-index:30;
+  top:15px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#071426;
+  padding:12px;
+  border-radius:10px;
+  display:none;
+}
+
+@media(orientation:portrait) {
+  .menu-grid {gap:5px}
+  .tile {min-height:75px;padding:6px}
+  .tile strong {font-size:12px}
+  .tile span {font-size:8px}
+}
+  <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#071426;color:white;font-family:Arial}canvas{display:block}
 #hud{position:fixed;z-index:2;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#071426e8;padding:10px 14px;border-radius:13px;white-space:nowrap}
 #score{font-size:25px;font-weight:bold}.haiti{color:#8fc8ff}.brazil{color:#ffe36b}#clock{font-size:13px}
@@ -48,4 +143,98 @@ camera.position.x+=(user.position.x*.3-camera.position.x)*dt*1.4;camera.position
 document.querySelector('#clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');renderer.render(scene,camera)}
 document.querySelector('#restart').onclick=()=>{ha=br=t=0;document.querySelector('#score').textContent='0 - 0';reset();user.position.set(0,16,0);msg('Nouveau match ! Bonne chance !')};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});requestAnimationFrame(animate);
-</script></body></html>
+</script><script>
+document.getElementById("playNow").onclick = function() {
+  document.getElementById("mainMenu").style.display = "none";
+
+  try {
+    screen.orientation.lock("landscape");
+  } catch(e) {}
+};
+
+document.querySelectorAll(".tile").forEach(function(button) {
+  button.onclick = function() {
+    const notice = document.getElementById("menuNotice");
+    notice.textContent = "Ce mode sera bientôt disponible !";
+    notice.style.display = "block";
+
+    setTimeout(function() {
+      notice.style.display = "none";
+    }, 2500);
+  };
+});
+</script>
+</body><div id="mainMenu">
+  <div class="menu-wrap">
+
+    <div class="menu-top">
+      <b>FWS<span style="color:#ffd34b">27</span></b>
+      <small>FOOTBALL WORLD SOCCER 27</small>
+      <span>⚽</span>
+    </div>
+
+    <div class="menu-grid">
+
+      <button class="tile career">
+        <strong>CARRIÈRE</strong>
+        <span>CHAMPIONNAT • SAISON</span>
+        <em>🏆</em>
+      </button>
+
+      <button class="tile scenario">
+        <strong>SCÉNARIO</strong>
+        <span>CHOISIS UN MATCH</span>
+        <em>🛡️</em>
+      </button>
+
+      <button class="tile clans">
+        <strong>CLUBS</strong>
+        <span>CRÉER UN CLUB</span>
+        <em>🏟️</em>
+      </button>
+
+      <button class="tile live">
+        <strong>FOOTBALL WORLD LIVE</strong>
+        <span>MODE EN LIGNE</span>
+        <em>🌐</em>
+      </button>
+
+      <button class="tile draft">
+        <strong>DRAFT</strong>
+        <span>CRÉE TON ÉQUIPE</span>
+        <em>⭐</em>
+      </button>
+
+      <button class="tile team">
+        <strong>ÉQUIPE DE 2027</strong>
+        <span>GÈRE TES JOUEURS</span>
+        <em>👕</em>
+      </button>
+
+      <button class="tile challenge">
+        <strong>DÉFIS</strong>
+        <span>RELÈVE LES CHALLENGES</span>
+        <em>🎯</em>
+      </button>
+
+      <button class="tile transfers">
+        <strong>TRANSFERTS</strong>
+        <span>RECRUTE DES JOUEURS</span>
+        <em>🤝</em>
+      </button>
+
+      <button class="tile club">
+        <strong>MON CLUB</strong>
+        <span>STADE • MAILLOTS</span>
+        <em>🏆</em>
+      </button>
+
+    </div>
+
+    <button id="playNow">▶ JOUER UN MATCH</button>
+
+  </div>
+</div>
+
+<div id="menuNotice"></div>
+</html>
